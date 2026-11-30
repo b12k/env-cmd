@@ -17,6 +17,11 @@ jobs:
     env:
       HUSKY: '0'
     steps:
+      - name: Configure Git line endings
+        if: runner.os == 'Windows'
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
@@ -24,22 +29,21 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
-          node-version: '24.x'
-          package-manager-cache: false
-
-      - run: npm install
+          node-version-file: .nvmrc
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
 
       - name: Lint commit messages
         if: github.event_name == 'pull_request' && runner.os == 'Linux'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: npm exec --no -- commitlint --from "$BASE_SHA" --to "$HEAD_SHA"
+        run: pnpm exec commitlint --from "$BASE_SHA" --to "$HEAD_SHA"
 
-      - run: npm run lint
-      - run: npm exec --no -- tsc --project tsconfig.actions.json
-      - run: npm run build
-      - run: npm run test-cover
+      - run: pnpm lint
+      - run: pnpm check:types
+      - run: pnpm build
+      - run: pnpm test-cover
 
       - name: Upload coverage
         if: github.event_name != 'workflow_dispatch'

@@ -2,6 +2,8 @@
 .nyc_output
 .vscode
 .idea
+.nvmrc
+.release-it.ts
 .github/actions/
 .github/notify.ts
 coverage/
@@ -12,3 +14,4 @@ test/
 tsconfig.json
 tsconfig.actions.json
 tsconfig.eslint.json
+pnpm-lock.yaml

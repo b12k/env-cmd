@@ -9,6 +9,13 @@ concurrency:
   group: release
   cancel-in-progress: false
 
+env:
+  GIT_USER_EMAIL: ${{ vars.GIT_USER_EMAIL || 'bogdan.kolesnyk@gmail.com' }}
+  GIT_USER_NAME: ${{ vars.GIT_USER_NAME || 'Bogdan Kolesnyk' }}
+  RELEASE_IT_PUSH_REPO: git@github.com:${{ github.repository }}.git
+  HUSKY: '0'
+  PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: false
+
 jobs:
   pr:
     name: Detect PR merge
@@ -35,55 +42,62 @@ jobs:
       contents: read
     uses: ./.github/workflows/check.yml
 
-  publish-npm:
+  release:
+    name: Release
     needs: [pr, check]
     if: ${{ !cancelled() && (needs.pr.outputs.checked == 'true' || needs.check.result == 'success') }}
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       id-token: write
-    env:
-      HUSKY: '0'
 
     steps:
-      - uses: actions/checkout@v6
+      - name: Checkout
+        uses: actions/checkout@v6
         with:
+          fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-node@v6
+      - name: Setup pnpm
+        uses: pnpm/setup@v2
         with:
-          node-version: '24.x'
-          package-manager-cache: false
+          runtime: node@26
+          install: false
+          cache: true
 
-      - run: npm install
-      - run: npm run build
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
-      - name: Publish to npm
-        id: publish
+      - name: Setup SSH key
+        uses: shimataro/ssh-key-action@v2
+        with:
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          known_hosts: github.com
+
+      - name: Configure git
         run: |
-          name=$(node -p 'require("./package.json").name')
-          version=$(node -p 'require("./package.json").version')
-          published_versions=$(npm view "$name" versions --json)
-          if jq -e --arg version "$version" 'index($version) != null' <<< "$published_versions" >/dev/null; then
-            echo "$name@$version already published, skipping."
-            exit 0
-          fi
-          npm publish --provenance
-          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+          git config user.name "$GIT_USER_NAME"
+          git config user.email "$GIT_USER_EMAIL"
+
+      - name: Release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pnpm release --ci '--hooks.after:release=echo "version=${version}" >> "$GITHUB_OUTPUT"'
 
       - name: Notify release version
-        if: steps.publish.outputs.version != ''
+        if: steps.release.outputs.version != ''
         continue-on-error: true
         env:
-          PUBLISHED_VERSION: ${{ steps.publish.outputs.version }}
+          PUBLISHED_VERSION: ${{ steps.release.outputs.version }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: node .github/notify.ts success "[${GITHUB_REPOSITORY}] Released v${PUBLISHED_VERSION}"
+        run: pnpm ga:notify success "[${GITHUB_REPOSITORY}] Released v${PUBLISHED_VERSION}"
 
       - name: Notify release failed
-        if: failure() && steps.publish.outcome != 'success'
+        if: failure() && steps.release.outcome != 'success'
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: node .github/notify.ts error "[${GITHUB_REPOSITORY}] Release failed."
+        run: pnpm ga:notify error "[${GITHUB_REPOSITORY}] Release failed."

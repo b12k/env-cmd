@@ -2,8 +2,8 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "noEmit": true,
-    "rootDir": ".github",
+    "rootDir": ".",
     "types": ["node"]
   },
-  "include": [".github/**/*.ts"]
+  "include": [".github/**/*.ts", ".release-it.ts"]
 }
