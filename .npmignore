@@ -3,6 +3,7 @@
 .vscode
 .idea
 .github/actions/
+.github/notify.ts
 coverage/
 node_modules/
 src/

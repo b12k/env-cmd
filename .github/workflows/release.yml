@@ -59,6 +59,7 @@ jobs:
       - run: npm run build
 
       - name: Publish to npm
+        id: publish
         run: |
           name=$(node -p 'require("./package.json").name')
           version=$(node -p 'require("./package.json").version')
@@ -68,3 +69,21 @@ jobs:
             exit 0
           fi
           npm publish --provenance
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Notify release version
+        if: steps.publish.outputs.version != ''
+        continue-on-error: true
+        env:
+          PUBLISHED_VERSION: ${{ steps.publish.outputs.version }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node .github/notify.ts success "[${GITHUB_REPOSITORY}] Released v${PUBLISHED_VERSION}"
+
+      - name: Notify release failed
+        if: failure() && steps.publish.outcome != 'success'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node .github/notify.ts error "[${GITHUB_REPOSITORY}] Release failed."
