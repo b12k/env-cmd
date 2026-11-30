@@ -1,4 +1,4 @@
-import { default as spawn } from 'cross-spawn';
+import { spawn } from 'cross-spawn';
 import { TermSignals } from './signal-termination.js';
 import { getEnvVars } from './get-env-vars.js';
 import { expandEnvs } from './expand-envs.js';

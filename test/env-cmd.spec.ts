@@ -33,7 +33,7 @@ describe('EnvCmd', (): void => {
         getEnvVars: getEnvVarsStub,
       },
       'cross-spawn': {
-        default: spawnStub,
+        spawn: spawnStub,
       },
       '../src/expand-envs': {
         expandEnvs: expandEnvsSpy,

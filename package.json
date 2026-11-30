@@ -20,8 +20,8 @@
     "build": "tsc",
     "check": "pnpm lint && pnpm check:types && pnpm test",
     "check:types": "tsc --noEmit && tsc --project tsconfig.actions.json",
-    "deps:check": "ncu -e 2 -c 1",
-    "deps:update": "ncu -du --dep prod,dev,optional --doctorInstall \"pnpm deps:update:install\" --doctorTest \"pnpm deps:update:doctor\" -c 1",
+    "deps:check": "ncu -e 2 -c 1 --peer",
+    "deps:update": "ncu -du --dep prod,dev,optional --peer --doctorInstall \"pnpm deps:update:install\" --doctorTest \"pnpm deps:update:doctor\" -c 1",
     "deps:update:doctor": "pnpm check",
     "deps:update:install": "pnpm install --no-frozen-lockfile",
     "ga:notify": "node .github/notify.ts",
@@ -62,7 +62,7 @@
   "dependencies": {
     "@commander-js/extra-typings": "^15.1.0",
     "commander": "^15.1.0",
-    "cross-spawn": "^7.0.6"
+    "cross-spawn": "^8.0.0"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
@@ -70,7 +70,6 @@
     "@eslint/js": "^10.0.1",
     "@release-it/conventional-changelog": "12.0.2",
     "@types/chai": "^5.2.3",
-    "@types/cross-spawn": "^6.0.6",
     "@types/mocha": "^10.0.10",
     "@types/node": "^26.6.11",
     "@types/sinon": "^22.0.2",
