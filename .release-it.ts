@@ -12,7 +12,6 @@ const config: Config = {
     requireCommitsFail: false,
   },
   github: { release: true },
-  hooks: { 'after:bump': 'pnpm build' },
   npm: {
     publishArgs: ['--provenance', '--no-git-checks'],
     publishPackageManager: 'pnpm',
