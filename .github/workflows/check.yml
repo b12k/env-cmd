@@ -1,0 +1,62 @@
+name: Check
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      HUSKY: '0'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
+
+      - run: npm install
+
+      - name: Lint commit messages
+        if: github.event_name == 'pull_request' && runner.os == 'Linux'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: npm exec --no -- commitlint --from "$BASE_SHA" --to "$HEAD_SHA"
+
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run test-cover
+
+      - name: Upload coverage
+        if: github.event_name != 'workflow_dispatch'
+        continue-on-error: true
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ github.token }}
+          flag-name: ${{ matrix.os }}
+          parallel: true
+          path-to-lcov: coverage/lcov.info
+
+  coverage:
+    needs: check
+    if: ${{ !cancelled() && github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ github.token }}
+          parallel-finished: true

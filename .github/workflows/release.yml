@@ -1,55 +1,50 @@
-name: release
+name: Release
 
-# Publishes to npm on every push to master when package.json
-# holds a version that is not published yet.
-# Auth is tokenless via npm trusted publisher (OIDC), see package settings on npmjs.com.
 on:
   push:
     branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  publish-npm:
-    runs-on: ubuntu-latest
-
-    env:
-      HUSKY: 0
-      NODE_VERSION: 24.x
-
+  check:
+    if: github.ref == 'refs/heads/master'
     permissions:
-      id-token: write # Required to mint token for npm package provenance
-      contents: write # Needed to create and write release notes in GitHub release
-    
+      contents: read
+    uses: ./.github/workflows/check.yml
+
+  publish-npm:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      HUSKY: '0'
+
     steps:
-    - name: Checkout Project
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
-    - name: Use Node.js ${{ env.NODE_VERSION }}
-      uses: actions/setup-node@v4
-      with:
-        node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.x'
+          package-manager-cache: false
 
-    - name: Install Dependencies
-      run: npm install
+      - run: npm install
+      - run: npm run build
 
-    - name: Lint Files
-      run: npm run lint
-
-    - name: Build Project
-      run: npm run build
-
-    - name: Run Tests
-      env:
-        CI: true
-      run: npm run test
-    
-    - name: Publish to NPM
-      run: |
-        PKG_NAME=$(node -p "require('./package.json').name")
-        PKG_VERSION=$(node -p "require('./package.json').version")
-        if npm view "$PKG_NAME@$PKG_VERSION" version 2>/dev/null; then
-          echo "$PKG_NAME@$PKG_VERSION already published, skipping."
-        else
+      - name: Publish to npm
+        run: |
+          name=$(node -p 'require("./package.json").name')
+          version=$(node -p 'require("./package.json").version')
+          published_versions=$(npm view "$name" versions --json)
+          if jq -e --arg version "$version" 'index($version) != null' <<< "$published_versions" >/dev/null; then
+            echo "$name@$version already published, skipping."
+            exit 0
+          fi
           npm publish --provenance
-        fi
