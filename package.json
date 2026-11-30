@@ -12,7 +12,6 @@
     "env-cmd": "bin/env-cmd.js"
   },
   "scripts": {
-    "prepack": "tsc",
     "prepare": "husky",
     "test": "mocha",
     "test-cover": "c8 pnpm test",
