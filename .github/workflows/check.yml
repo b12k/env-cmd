@@ -37,6 +37,7 @@ jobs:
         run: npm exec --no -- commitlint --from "$BASE_SHA" --to "$HEAD_SHA"
 
       - run: npm run lint
+      - run: npm exec --no -- tsc --project tsconfig.actions.json
       - run: npm run build
       - run: npm run test-cover
 

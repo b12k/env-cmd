@@ -2,10 +2,12 @@
 .nyc_output
 .vscode
 .idea
+.github/actions/
 coverage/
 node_modules/
 src/
 test/
 *.yml
 tsconfig.json
+tsconfig.actions.json
 tsconfig.eslint.json

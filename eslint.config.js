@@ -17,9 +17,15 @@ export default tseslint.config(
         ...globals.node,
       },
       parserOptions: {
-        project: ['./tsconfig.json', './test/tsconfig.json'],
+        project: ['./tsconfig.json', './test/tsconfig.json', './tsconfig.actions.json'],
       },
     }
+  },
+  {
+    files: ['.github/actions/**/*.ts'],
+    rules: {
+      '@typescript-eslint/array-type': ['error', { default: 'generic' }],
+    },
   },
   {
     // For test files ignore some rules
