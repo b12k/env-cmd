@@ -12,7 +12,7 @@
     "env-cmd": "bin/env-cmd.js"
   },
   "scripts": {
-    "prepack": "pnpm build",
+    "prepack": "pnpm check && pnpm build",
     "prepare": "husky",
     "test": "mocha",
     "test-cover": "c8 pnpm test",
