@@ -12,5 +12,5 @@ package-lock.json
 .vscode
 .idea
 
-# Ignore compiled dist/tests
-dist/test
+# Compiled output
+/dist/
