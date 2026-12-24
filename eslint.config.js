@@ -5,7 +5,7 @@ import { default as eslint } from '@eslint/js'
 export default tseslint.config(
   {
     // Ignore build folder
-    ignores: ['dist/*'],
+    ignores: ['dist/*', 'doc_build/**'],
   },
   eslint.configs.recommended,
   tseslint.configs.strictTypeChecked,
