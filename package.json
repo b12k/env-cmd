@@ -26,7 +26,10 @@
     "deps:update:install": "pnpm install --no-frozen-lockfile",
     "ga:notify": "node .github/notify.ts",
     "release": "release-it",
-    "watch": "tsc -w"
+    "watch": "tsc -w",
+    "build:docs": "rspress build",
+    "dev:docs": "rspress dev",
+    "preview:docs": "rspress preview"
   },
   "repository": {
     "type": "git",
@@ -69,6 +72,7 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@release-it/conventional-changelog": "12.0.2",
+    "@rspress/core": "2.2.0",
     "@types/chai": "^5.2.3",
     "@types/mocha": "^10.0.10",
     "@types/node": "^26.6.11",

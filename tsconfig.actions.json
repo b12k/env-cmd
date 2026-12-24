@@ -5,5 +5,5 @@
     "rootDir": ".",
     "types": ["node"]
   },
-  "include": [".github/**/*.ts", ".release-it.ts"]
+  "include": [".github/**/*.ts", ".release-it.ts", "rspress.config.ts"]
 }
