@@ -1,5 +1,27 @@
 # Changelog
 
+## [11.1.0](https://github.com/b12k/env-cmd/compare/10.1.0...11.1.0) (2026-12-25)
+
+### Features
+
+* adds moustage interpolation ([6819370](https://github.com/b12k/env-cmd/commit/68193709aa9bf4a01bc152765176781cbeefc303))
+* **ci:** add commitlint and husky ([e054744](https://github.com/b12k/env-cmd/commit/e0547440934d22938ee95f82d781de085154e9da))
+* **ci:** add windows support to github actions ([7375982](https://github.com/b12k/env-cmd/commit/737598269fd7b4159a65f51afb42be689050f227))
+* **ci:** change to github actions for ci ([f8a3173](https://github.com/b12k/env-cmd/commit/f8a3173fda68bb728f105abe3d2ccba4f6d83d1d))
+
+### Bug Fixes
+
+* add  type module support ([8d94925](https://github.com/b12k/env-cmd/commit/8d94925a445506aef3bbc1fadbb984c7a98eba0c))
+* **ci:** align GitHub Actions with mvm ([#4](https://github.com/b12k/env-cmd/issues/4)) ([28b8a85](https://github.com/b12k/env-cmd/commit/28b8a8568ab9119d17d51d75205b3638fb835718))
+* **ci:** standardize checks, releases and docs [skip release] ([#5](https://github.com/b12k/env-cmd/issues/5)) ([3d97820](https://github.com/b12k/env-cmd/commit/3d978208ddf5abbcafbf3d2e74934c1f2c76938c))
+* **deps:** update dependencies ([49887c2](https://github.com/b12k/env-cmd/commit/49887c2a041e3496c6793f6946c9b8d3692f99e6))
+* typo update in test & ts lint update in ts ([9da35b5](https://github.com/b12k/env-cmd/commit/9da35b5277122449163e8a50025e398e71a9283f))
+* version update ([72be538](https://github.com/b12k/env-cmd/commit/72be538fc1f997d8cdf5af88239eded7c7d7520f))
+
+### Reverts
+
+* version update ([7008403](https://github.com/b12k/env-cmd/commit/70084037f3f2b66a24ea1243501c3f6e482a031c))
+
 ## 11.0.0
 
 - **BREAKING**: Drop support for nodejs `v8` to `v20.9`. The minimum supported nodejs version is now `v20.10`.
