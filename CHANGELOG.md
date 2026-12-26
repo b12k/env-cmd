@@ -1,5 +1,11 @@
 # Changelog
 
+## [11.1.1](https://github.com/b12k/env-cmd/compare/11.1.0...11.1.1) (2026-12-26)
+
+### Bug Fixes
+
+* **deps:** update dependencies ([4c1b256](https://github.com/b12k/env-cmd/commit/4c1b25600d08fabd3040482ea04f14d24c40ad3d))
+
 ## [11.1.0](https://github.com/b12k/env-cmd/compare/10.1.0...11.1.0) (2026-12-25)
 
 ### Features
