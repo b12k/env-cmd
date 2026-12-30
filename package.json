@@ -88,9 +88,9 @@
     "npm-check-updates": "23.1.1",
     "release-it": "21.3.0",
     "sinon": "^22.1.0",
-    "tsx": "^4.23.16",
+    "tsx": "^4.23.18",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.77.0"
+    "typescript-eslint": "^8.79.0"
   },
   "commitlint": {
     "extends": [
